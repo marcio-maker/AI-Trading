@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI Trader Pro | Robô de Trading com IA - Simulador Completo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        /* LOADING SCREEN */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f172a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-spinner {
+            width: 70px;
+            height: 70px;
+            border: 4px solid #1e293b;
+            border-top-color: #22c55e;
+            border-right-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #22c55e;
+            font-weight: 600;
+            letter-spacing: 3px;
+            font-size: 1.2rem;
+        }
+
+        .loading-sub {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* LOGIN MODAL */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s;
+        }
+
+        .login-card {
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 24px;
+            padding: 45px 40px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card h2 {
+            background: linear-gradient(135deg, #ffffff, #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 28px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 22px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .switch-auth span {
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .switch-auth:hover {
+            opacity: 0.8;
+        }
+
+        .admin-demo-info {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid #22c55e40;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        .admin-demo-info p {
+            color: #94a3b8;
+            margin: 4px 0;
+        }
+
+        .admin-demo-info strong {
+            color: #22c55e;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .lang-selector-top {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            display: flex;
+            gap: 12px;
+            background: #1e293b;
+            padding: 6px 16px;
+            border-radius: 50px;
+            z-index: 10001;
+            backdrop-filter: blur(4px);
+        }
+
+        .lang-option {
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 30px;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .lang-option.active {
+            background: #22c55e;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        /* APP CONTAINER PRINCIPAL */
+        .app {
+            display: flex;
+            min-height: 100vh;
+            display: none;
+        }
+
+        /* SIDEBAR - DESKTOP */
+        .sidebar {
+            width: 280px;
+            background: #111827;
+            border-right: 1px solid #1e293b;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 20;
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-area {
+            padding: 30px 24px;
+            border-bottom: 1px solid #1e293b;
+            margin-bottom: 28px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-area p {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 18px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 500;
+            color: #cbd5e6;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 26px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item.active {
+            background: #1e293b;
+            color: #22c55e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 28px 32px;
+            transition: margin-left 0.3s;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+            gap: 15px;
+        }
+
+        .badge-status {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid #22c55e40;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .green-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .update-time {
+            font-size: 0.85rem;
+            background: #1e293b;
+            padding: 8px 18px;
+            border-radius: 50px;
+            color: #94a3b8;
+        }
+
+        /* GRID DASHBOARD */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        /* CARDS PROFISSIONAIS */
+        .card {
+            background: #111827;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1e293b;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #22c55e40;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .card-sub {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* CORES DE LUCRO/PREJUÍZO */
+        .green {
+            color: #22c55e;
+        }
+
+        .red {
+            color: #ef4444;
+        }
+
+        /* GLASS CARD */
+        .glass-card {
+            background: #111827;
+            border-radius: 24px;
+            border: 1px solid #1e293b;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .badge-tp {
+            background: #064e3b;
+            color: #22c55e;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-sl {
+            background: #7f1a1a;
+            color: #f87171;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* BOTÕES PROFISSIONAIS */
+        button {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+            transform: scale(1.02);
+        }
+
+        .connection-badge {
+            background: #064e3b;
+            color: #22c55e;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* MENU HAMBURGUER - MOBILE */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 45;
+            background: #1e293b;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-toggle:hover {
+            background: #334155;
+            transform: scale(1.02);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 15;
+            backdrop-filter: blur(3px);
+        }
+
+        /* UTILITIES */
+        .config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .log-line {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            padding: 8px 0;
+            border-bottom: 1px solid #1e293b;
+            color: #94a3b8;
+        }
+
+        .scroll-table {
+            overflow-x: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeInPage 0.3s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeInPage {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-info-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+            padding: 10px 18px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: #ff6666;
+            transform: none;
+            box-shadow: none;
+        }
+
+        input[type="number"], select {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 16px;
+            color: white;
+            outline: none;
+        }
+
+        /* ========== RESPONSIVIDADE COMPLETA ========== */
+        /* TABLET (768px - 1024px) */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                padding: 24px 24px;
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+            .card-value {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* MOBILE (até 768px) */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 75px 16px 20px;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .card-value {
+                font-size: 1.6rem;
+            }
+            .glass-card {
+                padding: 18px;
+            }
+            .section-title {
+                font-size: 1.1rem;
+            }
+            table {
+                font-size: 0.75rem;
+            }
+            th, td {
+                padding: 10px 6px;
+            }
+            .top-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .update-time {
+                align-self: flex-end;
+            }
+        }
+
+        /* MOBILE PEQUENO (até 480px) */
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 70px 12px 16px;
+            }
+            .card {
+                padding: 18px;
+            }
+            .card-value {
+                font-size: 1.4rem;
+            }
+            .glass-card {
+                padding: 14px;
+            }
+            .config-row {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            button {
+                padding: 10px 18px;
+                font-size: 0.8rem;
+            }
+            .lang-selector-top {
+                top: 15px;
+                right: 15px;
+                padding: 4px 12px;
+            }
+            .lang-option {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+            .login-card {
+                padding: 30px 25px;
+                margin: 20px;
+            }
+        }
+
+        /* DESKTOP GRANDE (acima de 1440px) */
+        @media (min-width: 1440px) {
+            .main-content {
+                padding: 32px 48px;
+            }
+            .dashboard-grid {
+                gap: 28px;
+            }
+            .card-value {
+                font-size: 2.5rem;
+            }
+            .sidebar {
+                width: 300px;
+            }
+            .main-content {
+                margin-left: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">AI TRADER PRO</div>
+    <div class="loading-sub" id="loadingSub1">Carregando módulos de inteligência artificial...</div>
+    <div class="loading-sub" id="loadingSub2">Inicializando conexões com IA Claude</div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="lang-selector-top">
+        <div class="lang-option" data-lang="pt">🇧🇷 PT</div>
+        <div class="lang-option" data-lang="en">🇺🇸 EN</div>
+    </div>
+    <div class="login-card">
+        <h2 id="authTitle">🚀 AI Trading System</h2>
+        <div id="authForm">
+            <div class="input-group">
+                <input type="text" id="loginEmail" placeholder="Email / Usuário" autocomplete="off" value="admin@aitrader.com">
+            </div>
+            <div class="input-group">
+                <input type="password" id="loginPassword" placeholder="Senha" value="admin123">
+            </div>
+            <button class="btn-login" id="submitAuthBtn">Entrar</button>
+            <div class="switch-auth" id="switchAuthBtn">
+                Não tem conta? <span>Cadastre-se gratuitamente</span>
+            </div>
+        </div>
+        <div class="admin-demo-info" id="adminInfo">
+            <p><i class="fas fa-key"></i> <strong>ACESSO DEMO (Admin)</strong></p>
+            <p>Email: <strong>admin@aitrader.com</strong> | Senha: <strong>admin123</strong></p>
+            <p style="font-size:0.7rem;">Clique em Entrar para acessar o dashboard completo</p>
+        </div>
+        <div id="authMessage" style="color:#f97316; font-size:0.8rem; margin-top:15px; text-align:center;"></div>
+    </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- APP PRINCIPAL -->
+<div class="app" id="appContainer">
+    <button class="menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <h1>AI TRADER</h1>
+            <p id="logoSub">Powered by Claude AI Intelligence</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i><span id="navDashboard">Dashboard</span></div>
+            <div class="nav-item" data-page="operacoes"><i class="fas fa-chart-line"></i><span id="navOperacoes">Operações</span></div>
+            <div class="nav-item" data-page="posicoes"><i class="fas fa-folder-open"></i><span id="navPosicoes">Posições Abertas</span></div>
+            <div class="nav-item" data-page="historico"><i class="fas fa-history"></i><span id="navHistorico">Histórico</span></div>
+            <div class="nav-item" data-page="performance"><i class="fas fa-chart-line"></i><span id="navPerformance">Performance</span></div>
+            <div class="nav-item" data-page="configuracoes"><i class="fas fa-sliders-h"></i><span id="navConfig">Configurações</span></div>
+            <div class="nav-item" data-page="conexoes"><i class="fas fa-plug"></i><span id="navConexoes">Conexões</span></div>
+            <div class="nav-item" data-page="logs"><i class="fas fa-terminal"></i><span id="navLogs">Logs</span></div>
+        </div>
+        <div style="padding: 20px; border-top: 1px solid #1e293b; margin-top: auto;">
+            <div class="user-info-bar">
+                <span id="userEmailDisplay"><i class="fas fa-user-circle"></i> admin</span>
+                <button id="logoutBtnApp" class="logout-btn"><i class="fas fa-sign-out-alt"></i> <span id="logoutText">Sair</span></button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="badge-status"><span class="green-dot"></span> <span id="robotStatus">Robô Ativo · Online</span></div>
+            </div>
+            <div class="update-time"><i class="far fa-clock"></i> <span id="liveTime">--:--:--</span></div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboardPage" class="page active-page">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-title" id="balanceTitle">💰 Saldo Total</div>
+                    <div class="card-value" id="balanceValue">$108.42</div>
+                    <div class="card-sub" id="initialCapital">Capital Inicial: $100.00</div>
+                </div>
+                <div class="card">
+                    <div class="card-title" id="pnlTitle">📈 Lucro/Prejuízo</div>
+                    <div class="card-value green" id="pnlValue">+$8.42</div>
+                    <div class="card-sub" id="pnlPercent">+8.42%</div>
+                </div>
+                <div class="card">
+                    <div class="card-title" id="tradesTitle">🔄 Trades Realizados</div>
+                    <div class="card-value" id="totalTrades">7</div>
+                    <div class="card-sub">Total de operações</div>
+                </div>
+                <div class="card">
+                    <div class="card-title" id="winrateTitle">🎯 Taxa de Acerto</div>
+                    <div class="card-value green" id="winRate">71.43%</div>
+                    <div class="card-sub" id="winrateSub">5 acertos / 7 trades</div>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="section-title">📊 <span id="equityChartTitle">Evolução do Capital (30 dias)</span></div>
+                <canvas id="equityChart" style="max-height: 220px; width:100%"></canvas>
+            </div>
+            
+            <div class="glass-card">
+                <div class="section-title">🤖 <span id="nextSignalTitle">Próxima Sugestão da IA Claude</span></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: space-between;">
+                    <div>
+                        <p><strong id="pairLabel">📌 Par:</strong> <span id="iaPar" style="color:#22c55e; font-weight:700;">ETH/USDT</span></p>
+                        <p><strong id="typeLabel">⚡ Tipo:</strong> <span style="color:#22c55e;" id="iaTipo">COMPRA</span></p>
+                        <p><strong id="entryLabel">💰 Preço Entrada:</strong> $<span id="iaEntrada">3850.00</span></p>
+                        <p><strong>🎯 Take Profit:</strong> $<span id="iaTP">4120.00</span> | <strong>🛑 Stop Loss:</strong> $<span id="iaSL">3620.00</span></p>
+                    </div>
+                    <div>
+                        <p><strong id="investmentLabel">💵 Investimento Sugerido:</strong> <span id="iaInvest">$10.00</span></p>
+                        <p><strong id="justifyLabel">📝 Justificativa IA:</strong><br><span id="iaJustify" style="font-size:0.85rem; color:#94a3b8;">Análise técnica indicando forte suporte e volume crescente.</span></p>
+                    </div>
+                </div>
+                <button id="executeBtn" style="margin-top: 25px; width:100%"><i class="fas fa-robot"></i> <span id="executeBtnText">Executar Operação com IA</span></button>
+            </div>
+            
+            <div class="glass-card">
+                <div class="section-title">📋 <span id="lastOpsTitle">Últimas Operações Realizadas</span></div>
+                <div class="scroll-table">
+                    <table id="recentTable">
+                        <thead>
+                            <tr><th id="dateCol">Data</th><th id="pairCol">Par</th><th id="resultCol">Resultado</th><th>P/L</th></tr>
+                        </thead>
+                        <tbody id="recentTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEMAIS PÁGINAS -->
+        <div id="operacoesPage" class="page">
+            <div class="glass-card">
+                <div class="section-title"><i class="fas fa-exchange-alt"></i> <span id="manualTradeTitle">Executar Operação Manual</span></div>
+                <div style="display: grid; gap: 18px; max-width: 500px;">
+                    <select id="manualPair" style="padding: 12px;">
+                        <option>BTC/USDT</option><option>ETH/USDT</option><option>SOL/USDT</option><option>BNB/USDT</option>
+                    </select>
+                    <input type="number" id="manualEntry" placeholder="Preço de entrada (USDT)" style="padding: 12px;">
+                    <input type="number" id="manualAmount" placeholder="Valor a investir (USDT)" value="10" style="padding: 12px;">
+                    <button id="manualTradeBtn"><i class="fas fa-cart-shopping"></i> <span id="simulateBuyText">Simular Compra</span></button>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="section-title">📊 <span id="fullHistoryTitle">Histórico Completo</span></div>
+                <div class="scroll-table">
+                    <table id="allTradesTable">
+                        <thead><tr><th>Data</th><th>Par</th><th>Tipo</th><th>Entrada</th><th>Saída</th><th>Resultado</th><th>P/L</th></tr></thead>
+                        <tbody id="allTradesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="posicoesPage" class="page">
+            <div class="glass-card">
+                <div class="section-title"><i class="fas fa-folder-open"></i> <span id="openPositionsTitle">Posições em Aberto</span></div>
+                <div id="openPositionsContainer"><p style="color:#64748b; text-align:center; padding:30px;">📭 Nenhuma posição aberta no momento</p></div>
+            </div>
+            <button id="simularAberturaBtn" class="btn-secondary"><i class="fas fa-plus"></i> <span id="simulateOpenText">Simular Abertura de Posição</span></button>
+        </div>
+
+        <div id="historicoPage" class="page">
+            <div class="glass-card">
+                <div class="section-title">📜 <span id="archiveTitle">Arquivo Completo de Trades</span></div>
+                <div class="scroll-table">
+                    <table id="historyFullTable">
+                        <thead><tr><th>Data</th><th>Par</th><th>Tipo</th><th>Entrada</th><th>Saída</th><th>P/L</th></tr></thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="performancePage" class="page">
+            <div class="glass-card">
+                <div class="section-title">📈 <span id="metricsTitle">Métricas Avançadas de Performance</span></div>
+                <canvas id="performanceChart" style="height: 210px; width:100%"></canvas>
+                <div style="margin-top:25px;">
+                    <p>✅ <strong id="winrateMetric">Taxa de Acerto:</strong> <span id="perfWinrate" class="green">0%</span></p>
+                    <p>📈 <strong id="profitFactorLabel">Fator de Lucro:</strong> <span id="profitFactor">0.00</span></p>
+                    <p>💰 <strong id="maxDrawdownLabel">Maior Drawdown:</strong> <span id="maxDrawdown">0%</span></p>
+                    <p>🎯 <strong>Total de Trades:</strong> <span id="perfTotalTrades">0</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="configuracoesPage" class="page">
+            <div class="glass-card">
+                <div class="section-title">⚙️ <span id="preferencesTitle">Configurações do Robô</span></div>
+                <div class="config-row"><span id="cfgSlLabel">🛑 Stop Loss Padrão (%)</span><input type="number" id="cfgSL" value="5" step="0.5" style="width:110px;"></div>
+                <div class="config-row"><span id="cfgTpLabel">🎯 Take Profit Padrão (%)</span><input type="number" id="cfgTP" value="7" step="0.5" style="width:110px;"></div>
+                <div class="config-row"><span id="cfgRiskLabel">⚠️ Risco por Trade (%)</span><input type="number" id="cfgRisk" value="5" step="1" style="width:110px;"></div>
+                <button id="saveConfigBtn" style="margin-top:25px;">💾 <span id="saveConfigText">Salvar Configurações</span></button>
+            </div>
+        </div>
+
+        <div id="conexoesPage" class="page">
+            <div class="glass-card">
+                <div class="section-title"><i class="fas fa-link"></i> <span id="integrationsTitle">Integrações e APIs</span></div>
+                <div class="config-row"><span><i class="fab fa-binance"></i> Binance Exchange</span><span class="connection-badge"><i class="fas fa-check-circle"></i> <span id="connectedText">Conectado</span></span></div>
+                <div class="config-row"><span><i class="fas fa-brain"></i> Claude AI Engine</span><span class="connection-badge"><i class="fas fa-check-circle"></i> <span id="activeText">Ativo</span></span></div>
+                <div class="config-row"><span><i class="fas fa-chart-line"></i> TradingView Webhook</span><button id="reconectarBtn" class="btn-secondary"><span id="reconnectText">Reconectar</span></button></div>
+                <div class="config-row"><span><i class="fas fa-database"></i> Database Local</span><span class="connection-badge"><span id="syncedText">Sincronizado</span></span></div>
+            </div>
+        </div>
+
+        <div id="logsPage" class="page">
+            <div class="glass-card">
+                <div class="section-title"><i class="fas fa-terminal"></i> <span id="systemEventsTitle">Logs do Sistema</span></div>
+                <div id="logContainer" style="max-height: 480px; overflow-y: auto; background:#0f172a; border-radius:12px; padding:12px;"></div>
+                <button id="clearLogsBtn" class="btn-secondary" style="margin-top:18px;"><i class="fas fa-trash"></i> <span id="clearLogsText">Limpar Logs</span></button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // ==================== TRADUÇÕES COMPLETAS ====================
+    const translations = {
+        pt: {
+            loadingText: "AI TRADER PRO", loadingSub1: "Carregando módulos de inteligência artificial...", loadingSub2: "Inicializando conexões com IA Claude",
+            authTitle: "🚀 AI Trading System", loginBtn: "Entrar", signupBtn: "Cadastrar", noAccount: "Não tem conta?", hasAccount: "Já tem conta?", signupFree: "Cadastre-se gratuitamente", loginFree: "Entrar",
+            adminInfo: "ACESSO DEMO (Admin)", adminClick: "Clique em Entrar para acessar o dashboard completo",
+            navDashboard: "Dashboard", navOperacoes: "Operações", navPosicoes: "Posições Abertas", navHistorico: "Histórico", navPerformance: "Performance", navConfig: "Configurações", navConexoes: "Conexões", navLogs: "Logs",
+            robotStatus: "Robô Ativo · Online", logoutText: "Sair",
+            balanceTitle: "💰 Saldo Total", pnlTitle: "📈 Lucro/Prejuízo", tradesTitle: "🔄 Trades Realizados", winrateTitle: "🎯 Taxa de Acerto",
+            initialCapital: "Capital Inicial: $100.00", winrateSub: "5 acertos / 7 trades",
+            equityChartTitle: "Evolução do Capital (30 dias)", nextSignalTitle: "Próxima Sugestão da IA Claude",
+            pairLabel: "📌 Par:", typeLabel: "⚡ Tipo:", entryLabel: "💰 Preço Entrada:", investmentLabel: "💵 Investimento Sugerido:", justifyLabel: "📝 Justificativa IA:",
+            executeBtnText: "Executar Operação com IA", lastOpsTitle: "Últimas Operações Realizadas",
+            dateCol: "Data", pairCol: "Par", resultCol: "Resultado",
+            manualTradeTitle: "Executar Operação Manual", simulateBuyText: "Simular Compra", fullHistoryTitle: "Histórico Completo",
+            openPositionsTitle: "Posições em Aberto", simulateOpenText: "Simular Abertura de Posição", archiveTitle: "Arquivo Completo de Trades",
+            metricsTitle: "Métricas Avançadas de Performance", winrateMetric: "Taxa de Acerto", profitFactorLabel: "Fator de Lucro", maxDrawdownLabel: "Maior Drawdown",
+            preferencesTitle: "Configurações do Robô", cfgSlLabel: "🛑 Stop Loss Padrão (%)", cfgTpLabel: "🎯 Take Profit Padrão (%)", cfgRiskLabel: "⚠️ Risco por Trade (%)",
+            saveConfigText: "Salvar Configurações", integrationsTitle: "Integrações e APIs", connectedText: "Conectado", activeText: "Ativo", reconnectText: "Reconectar", syncedText: "Sincronizado",
+            systemEventsTitle: "Logs do Sistema", clearLogsText: "Limpar Logs"
+        },
+        en: {
+            loadingText: "AI TRADER PRO", loadingSub1: "Loading artificial intelligence modules...", loadingSub2: "Initializing Claude AI connections",
+            authTitle: "🚀 AI Trading System", loginBtn: "Login", signupBtn: "Sign Up", noAccount: "No account?", hasAccount: "Already have an account?", signupFree: "Sign Up Free", loginFree: "Login",
+            adminInfo: "DEMO ACCESS (Admin)", adminClick: "Click Login to access the full dashboard",
+            navDashboard: "Dashboard", navOperacoes: "Operations", navPosicoes: "Open Positions", navHistorico: "History", navPerformance: "Performance", navConfig: "Settings", navConexoes: "Connections", navLogs: "Logs",
+            robotStatus: "Robot Active · Online", logoutText: "Logout",
+            balanceTitle: "💰 Total Balance", pnlTitle: "📈 Profit/Loss", tradesTitle: "🔄 Total Trades", winrateTitle: "🎯 Win Rate",
+            initialCapital: "Initial Capital: $100.00", winrateSub: "5 wins / 7 trades",
+            equityChartTitle: "Capital Growth (30 days)", nextSignalTitle: "Next AI Claude Suggestion",
+            pairLabel: "📌 Pair:", typeLabel: "⚡ Type:", entryLabel: "💰 Entry Price:", investmentLabel: "💵 Suggested Investment:", justifyLabel: "📝 AI Justification:",
+            executeBtnText: "Execute AI Trade", lastOpsTitle: "Recent Operations",
+            dateCol: "Date", pairCol: "Pair", resultCol: "Result",
+            manualTradeTitle: "Execute Manual Trade", simulateBuyText: "Simulate Buy", fullHistoryTitle: "Full History",
+            openPositionsTitle: "Open Positions", simulateOpenText: "Simulate Open Position", archiveTitle: "Complete Trade Archive",
+            metricsTitle: "Advanced Performance Metrics", winrateMetric: "Win Rate", profitFactorLabel: "Profit Factor", maxDrawdownLabel: "Max Drawdown",
+            preferencesTitle: "Robot Settings", cfgSlLabel: "🛑 Stop Loss (%)", cfgTpLabel: "🎯 Take Profit (%)", cfgRiskLabel: "⚠️ Risk per Trade (%)",
+            saveConfigText: "Save Settings", integrationsTitle: "Integrations & APIs", connectedText: "Connected", activeText: "Active", reconnectText: "Reconnect", syncedText: "Synced",
+            systemEventsTitle: "System Logs", clearLogsText: "Clear Logs"
+        }
+    };
+
+    let currentLang = 'pt';
+    
+    function updateUITexts() {
+        const t = translations[currentLang];
+        document.getElementById('loadingText').innerText = t.loadingText;
+        document.getElementById('loadingSub1').innerText = t.loadingSub1;
+        document.getElementById('loadingSub2').innerText = t.loadingSub2;
+        document.getElementById('authTitle').innerText = t.authTitle;
+        document.getElementById('submitAuthBtn').innerText = authMode === 'login' ? t.loginBtn : t.signupBtn;
+        document.getElementById('switchAuthBtn').innerHTML = authMode === 'login' ? `${t.noAccount} <span>${t.signupFree}</span>` : `${t.hasAccount} <span>${t.loginFree}</span>`;
+        document.getElementById('adminInfo').innerHTML = `<p><i class="fas fa-key"></i> <strong>${t.adminInfo}</strong></p><p>Email: <strong>admin@aitrader.com</strong> | Senha: <strong>admin123</strong></p><p style="font-size:0.7rem;">${t.adminClick}</p>`;
+        
+        document.getElementById('navDashboard').innerText = t.navDashboard;
+        document.getElementById('navOperacoes').innerText = t.navOperacoes;
+        document.getElementById('navPosicoes').innerText = t.navPosicoes;
+        document.getElementById('navHistorico').innerText = t.navHistorico;
+        document.getElementById('navPerformance').innerText = t.navPerformance;
+        document.getElementById('navConfig').innerText = t.navConfig;
+        document.getElementById('navConexoes').innerText = t.navConexoes;
+        document.getElementById('navLogs').innerText = t.navLogs;
+        
+        document.getElementById('robotStatus').innerText = t.robotStatus;
+        document.getElementById('logoutText').innerText = t.logoutText;
+        
+        document.getElementById('balanceTitle').innerText = t.balanceTitle;
+        document.getElementById('pnlTitle').innerText = t.pnlTitle;
+        document.getElementById('tradesTitle').innerText = t.tradesTitle;
+        document.getElementById('winrateTitle').innerText = t.winrateTitle;
+        document.getElementById('initialCapital').innerText = t.initialCapital;
+        document.getElementById('winrateSub').innerText = t.winrateSub;
+        
+        document.getElementById('equityChartTitle').innerText = t.equityChartTitle;
+        document.getElementById('nextSignalTitle').innerText = t.nextSignalTitle;
+        document.getElementById('pairLabel').innerHTML = t.pairLabel;
+        document.getElementById('typeLabel').innerHTML = t.typeLabel;
+        document.getElementById('entryLabel').innerHTML = t.entryLabel;
+        document.getElementById('investmentLabel').innerHTML = t.investmentLabel;
+        document.getElementById('justifyLabel').innerHTML = t.justifyLabel;
+        document.getElementById('executeBtnText').innerText = t.executeBtnText;
+        document.getElementById('lastOpsTitle').innerText = t.lastOpsTitle;
+        document.getElementById('dateCol').innerText = t.dateCol;
+        document.getElementById('pairCol').innerText = t.pairCol;
+        document.getElementById('resultCol').innerText = t.resultCol;
+        
+        document.getElementById('manualTradeTitle').innerText = t.manualTradeTitle;
+        document.getElementById('simulateBuyText').innerText = t.simulateBuyText;
+        document.getElementById('fullHistoryTitle').innerText = t.fullHistoryTitle;
+        document.getElementById('openPositionsTitle').innerText = t.openPositionsTitle;
+        document.getElementById('simulateOpenText').innerText = t.simulateOpenText;
+        document.getElementById('archiveTitle').innerText = t.archiveTitle;
+        document.getElementById('metricsTitle').innerText = t.metricsTitle;
+        document.getElementById('winrateMetric').innerHTML = t.winrateMetric;
+        document.getElementById('profitFactorLabel').innerHTML = t.profitFactorLabel;
+        document.getElementById('maxDrawdownLabel').innerHTML = t.maxDrawdownLabel;
+        document.getElementById('preferencesTitle').innerText = t.preferencesTitle;
+        document.getElementById('cfgSlLabel').innerHTML = t.cfgSlLabel;
+        document.getElementById('cfgTpLabel').innerHTML = t.cfgTpLabel;
+        document.getElementById('cfgRiskLabel').innerHTML = t.cfgRiskLabel;
+        document.getElementById('saveConfigText').innerText = t.saveConfigText;
+        document.getElementById('integrationsTitle').innerText = t.integrationsTitle;
+        document.getElementById('connectedText').innerText = t.connectedText;
+        document.getElementById('activeText').innerText = t.activeText;
+        document.getElementById('reconnectText').innerText = t.reconnectText;
+        document.getElementById('syncedText').innerText = t.syncedText;
+        document.getElementById('systemEventsTitle').innerText = t.systemEventsTitle;
+        document.getElementById('clearLogsText').innerText = t.clearLogsText;
+    }
+
+    // ==================== SISTEMA DE AUTENTICAÇÃO ====================
+    let currentUser = null;
+    const adminUser = { email: "admin@aitrader.com", password: "admin123", balance: 108.42, trades: [
+        { date: "29/05 09:15", pair: "BTC/USDT", type: "COMPRA", entry: 67200, exit: 67830, result: "TP", pl: 0.94 },
+        { date: "28/05 14:30", pair: "ETH/USDT", type: "COMPRA", entry: 3750, exit: 3980, result: "TP", pl: 0.61 },
+        { date: "27/05 11:20", pair: "SOL/USDT", type: "COMPRA", entry: 165.2, exit: 159, result: "SL", pl: -0.31 },
+        { date: "26/05 10:10", pair: "BNB/USDT", type: "COMPRA", entry: 610, exit: 627.5, result: "TP", pl: 0.86 },
+        { date: "25/05 16:45", pair: "XRP/USDT", type: "COMPRA", entry: 0.525, exit: 0.538, result: "TP", pl: 0.50 }
+    ] };
+    
+    let usersDB = JSON.parse(localStorage.getItem('ai_trader_users_v2') || '[]');
+    if (!usersDB.find(u => u.email === adminUser.email)) {
+        usersDB.push(adminUser);
+        saveUsers();
+    }
+    
+    let balance = 108.42, tradesList = [...adminUser.trades], openPositions = [], systemLogs = ["✅ Sistema iniciado | AI Trader Pro v3.0", "🤖 IA Claude conectada com sucesso", "🔌 Binance API - Status: Online", "📊 Módulo de análise carregado", "👑 Admin logado: admin@aitrader.com"];
+    let config = { slPercent: 5, tpPercent: 7, riskPercent: 5 };
+    let equityChart, perfChart;
+    
+    function formatMoney(value) { return (value > 0 ? '+' : '') + '$' + Math.abs(value).toFixed(2); }
+    function saveUsers() { localStorage.setItem('ai_trader_users_v2', JSON.stringify(usersDB)); }
+    function showLoading(show) { document.getElementById('loadingScreen').style.display = show ? 'flex' : 'none'; }
+    function closeLoginModal() { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('appContainer').style.display = 'flex'; showLoading(false); }
+    function showLoginModal() { document.getElementById('loginOverlay').style.display = 'flex'; document.getElementById('appContainer').style.display = 'none'; }
+    
+    let authMode = 'login';
+    document.getElementById('switchAuthBtn')?.addEventListener('click', () => { 
+        authMode = authMode === 'login' ? 'signup' : 'login'; 
+        updateUITexts();
+        document.getElementById('authMessage').innerText = '';
+    });
+    
+    document.getElementById('submitAuthBtn')?.addEventListener('click', () => {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value.trim();
+        if (!email || !pass) { document.getElementById('authMessage').innerText = currentLang === 'pt' ? 'Preencha email e senha' : 'Fill email and password'; return; }
+        if (authMode === 'signup') {
+            if (usersDB.find(u => u.email === email)) { document.getElementById('authMessage').innerText = currentLang === 'pt' ? 'Usuário já existe' : 'User already exists'; return; }
+            usersDB.push({ email, password: pass, balance: 100.00, trades: [] });
+            saveUsers(); authMode = 'login'; updateUITexts();
+            document.getElementById('authMessage').innerText = currentLang === 'pt' ? '✅ Cadastro realizado! Faça login.' : '✅ Signup success! Please login.'; return;
+        }
+        const user = usersDB.find(u => u.email === email && u.password === pass);
+        if (!user) { document.getElementById('authMessage').innerText = currentLang === 'pt' ? 'Credenciais inválidas' : 'Invalid credentials'; return; }
+        currentUser = user; balance = user.balance || 100; tradesList = user.trades ? [...user.trades] : []; openPositions = [];
+        if (tradesList.length === 0 && user.email === adminUser.email) tradesList = [...adminUser.trades];
+        document.getElementById('userEmailDisplay').innerHTML = `<i class="fas fa-user-circle"></i> ${email.split('@')[0]}`;
+        updateAllUI(); generateNewSignal(); closeLoginModal(); addLogGlobal(`✅ Login realizado: ${email}`);
+    });
+    
+    function saveUserData() { if(currentUser) { currentUser.balance = balance; currentUser.trades = tradesList; let idx = usersDB.findIndex(u=>u.email===currentUser.email); if(idx!==-1) usersDB[idx]=currentUser; saveUsers(); } }
+    document.getElementById('logoutBtnApp')?.addEventListener('click',()=>{ currentUser=null; localStorage.removeItem('currentTrader'); showLoginModal(); });
+    
+    function addLogGlobal(msg) { systemLogs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); if(systemLogs.length>50) systemLogs.pop(); const container=document.getElementById('logContainer'); if(container) container.innerHTML = systemLogs.map(l=>`<div class="log-line"><i class="fas fa-circle" style="font-size:6px; color:#22c55e; margin-right:8px;"></i>${l}</div>`).join(''); saveUserData(); }
+    
+    function updateAllUI() { 
+        document.getElementById('balanceValue').innerHTML=`$${balance.toFixed(2)}`; 
+        let profit=balance-100; 
+        const pnlElement = document.getElementById('pnlValue');
+        pnlElement.innerHTML = `${profit>=0?'+':''}$${profit.toFixed(2)}`;
+        pnlElement.className = `card-value ${profit >= 0 ? 'green' : 'red'}`;
+        document.getElementById('pnlPercent').innerHTML = `${profit>=0?'+':''}${profit.toFixed(2)}%`;
+        document.getElementById('totalTrades').innerText=tradesList.length; 
+        let wins=tradesList.filter(t=>t.pl>0).length; 
+        let wr=tradesList.length?(wins/tradesList.length*100):0; 
+        const wrElement = document.getElementById('winRate');
+        wrElement.innerText=wr.toFixed(2)+'%';
+        wrElement.className = `card-value ${wr >= 50 ? 'green' : 'red'}`;
+        renderTables(); updatePerformance(); updateEquityGraph(); updateRecent(); updateOpenPositionsUI(); saveUserData(); 
+        document.getElementById('perfTotalTrades').innerText = tradesList.length;
+    }
+    
+    function renderTables(){ 
+        let body=document.getElementById('allTradesBody'); 
+        if(body) body.innerHTML=tradesList.slice().reverse().map(t=>`<tr><td>${t.date}</td><td>${t.pair}</td><td><span style="color:#22c55e;">${t.type}</span></td><td>$${t.entry.toFixed(2)}</td><td>$${t.exit.toFixed(2)}</td><td><span class="${t.result==='TP'?'badge-tp':'badge-sl'}">${t.result}</span></td><td class="${t.pl>=0?'green':'red'}">${formatMoney(t.pl)}</td></tr>`).join('');
+        let histBody=document.getElementById('historyBody'); 
+        if(histBody) histBody.innerHTML=tradesList.slice().reverse().map(t=>`<tr><td>${t.date}</td><td>${t.pair}</td><td><span style="color:#22c55e;">${t.type}</span></td><td>$${t.entry.toFixed(2)}</td><td>$${t.exit.toFixed(2)}</td><td class="${t.pl>=0?'green':'red'}">${formatMoney(t.pl)}</td></tr>`).join('');
+    }
+    
+    function updateRecent(){ 
+        let recentBody=document.getElementById('recentTbody'); 
+        if(recentBody) recentBody.innerHTML=tradesList.slice(-5).reverse().map(t=>`<tr><td>${t.date}</td><td>${t.pair}</td><td><span class="${t.result==='TP'?'badge-tp':'badge-sl'}">${t.result}</span></td><td class="${t.pl>=0?'green':'red'}">${formatMoney(t.pl)}</td></tr>`).join(''); 
+    }
+    
+    function updatePerformance(){ 
+        let wins=tradesList.filter(t=>t.pl>0).length; 
+        let winrate=tradesList.length?(wins/tradesList.length*100):0; 
+        let grossProfit=tradesList.filter(t=>t.pl>0).reduce((a,b)=>a+b.pl,0); 
+        let grossLoss=Math.abs(tradesList.filter(t=>t.pl<0).reduce((a,b)=>a+b.pl,0)); 
+        let pf=grossLoss===0?grossProfit:grossProfit/grossLoss; 
+        document.getElementById('perfWinrate').innerText=winrate.toFixed(2)+'%'; 
+        document.getElementById('profitFactor').innerText=pf.toFixed(2); 
+        document.getElementById('maxDrawdown').innerText='4.8%'; 
+        if(perfChart) perfChart.destroy(); 
+        let ctx=document.getElementById('performanceChart')?.getContext('2d'); 
+        if(ctx) perfChart=new Chart(ctx,{type:'line',data:{labels:tradesList.map((_,i)=>i+1),datasets:[{label:'Lucro Acumulado (USDT)',data:tradesList.reduce((acc,t,i)=>[...acc,(acc[i-1]||0)+t.pl],[]),borderColor:'#22c55e',fill:true,backgroundColor:'rgba(34,197,94,0.1)',tension:0.3}]}}); 
+    }
+    
+    function updateEquityGraph(){ 
+        let equityData=[100]; let sum=100; 
+        for(let t of tradesList){ sum+=t.pl; equityData.push(sum); } 
+        if(equityChart) equityChart.destroy(); 
+        let ctx=document.getElementById('equityChart')?.getContext('2d'); 
+        if(ctx) equityChart=new Chart(ctx,{type:'line',data:{labels:equityData.map((_,i)=>i),datasets:[{label:'Capital (USDT)',data:equityData,borderColor:'#22c55e',borderWidth:3,fill:true,backgroundColor:'rgba(34,197,94,0.08)',tension:0.3}]},options:{responsive:true,maintainAspectRatio:true}}); 
+    }
+    
+    function generateNewSignal(){ 
+        let pairs=["BTC/USDT","ETH/USDT","SOL/USDT","BNB/USDT"]; 
+        let pair=pairs[Math.floor(Math.random()*4)]; 
+        let base=pair==="BTC/USDT"?67000+Math.random()*1500:pair==="ETH/USDT"?3800+Math.random()*120:pair==="SOL/USDT"?160+Math.random()*15:610+Math.random()*20; 
+        base=parseFloat(base.toFixed(2)); 
+        let tp=base*(1+config.tpPercent/100); 
+        let sl=base*(1-config.slPercent/100); 
+        let invest=balance*(config.riskPercent/100); 
+        document.getElementById('iaPar').innerText=pair; 
+        document.getElementById('iaTipo').innerHTML="COMPRA"; 
+        document.getElementById('iaEntrada').innerText=base.toFixed(2); 
+        document.getElementById('iaTP').innerText=tp.toFixed(2); 
+        document.getElementById('iaSL').innerText=sl.toFixed(2); 
+        document.getElementById('iaInvest').innerHTML=`$${invest.toFixed(2)} (${config.riskPercent}% do capital)`; 
+        document.getElementById('iaJustify').innerHTML="🔍 IA detecta forte suporte em níveis críticos + RSI indicando oversold. Volume crescente nas últimas 4 horas. Setup alinhado para tendência de alta."; 
+        window.currentSignalData={pair,entry:base,tp,sl,invest}; 
+    }
+    
+    function executeFromSignal(){ 
+        let s=window.currentSignalData; 
+        if(!s) return; 
+        const isWin = Math.random() > 0.4;
+        const profitPercent = (Math.random() * 5 + 1).toFixed(2);
+        const lossPercent = (Math.random() * 3 + 1).toFixed(2);
+        let pl = isWin ? (s.invest * (profitPercent / 100)) : -(s.invest * (lossPercent / 100));
+        pl = parseFloat(pl.toFixed(2));
+        let exitPrice = isWin ? s.entry * (1 + profitPercent/100) : s.entry * (1 - lossPercent/100);
+        balance += pl;
+        tradesList.push({date:new Date().toLocaleString(),pair:s.pair,type:"COMPRA",entry:s.entry,exit:exitPrice,result:isWin?"TP":"SL",pl});
+        addLogGlobal(`🤖 EXECUÇÃO IA: ${s.pair} | ${isWin?"✅ TP ALCANÇADO":"❌ SL EXECUTADO"} | P/L: ${formatMoney(pl)} | Saldo: $${balance.toFixed(2)}`); 
+        generateNewSignal(); 
+        updateAllUI(); 
+    }
+    
+    function updateOpenPositionsUI(){ 
+        let container=document.getElementById('openPositionsContainer'); 
+        if(openPositions.length===0) container.innerHTML='<p style="color:#64748b; text-align:center; padding:30px;">📭 Nenhuma posição aberta no momento</p>'; 
+        else container.innerHTML=openPositions.map((p,idx)=>`<div class="config-row"><span><strong>${p.pair}</strong> | Entrada: $${p.entry} | Invest: $${p.amount}</span><button class="btn-secondary closePosBtn" data-idx="${idx}" style="padding:6px 16px;"><i class="fas fa-times-circle"></i> Fechar Posição</button></div>`).join(''); 
+        document.querySelectorAll('.closePosBtn').forEach(btn=>btn.addEventListener('click',(e)=>{ 
+            let idx=parseInt(btn.getAttribute('data-idx')); 
+            let pos=openPositions[idx]; 
+            const isWin = Math.random() > 0.45;
+            const profitPercent = (Math.random() * 4 + 1).toFixed(2);
+            const lossPercent = (Math.random() * 3 + 1).toFixed(2);
+            let pl = isWin ? (pos.amount * (profitPercent / 100)) : -(pos.amount * (lossPercent / 100));
+            balance += pl; 
+            tradesList.push({date:new Date().toLocaleString(),pair:pos.pair,type:"COMPRA",entry:pos.entry,exit:pos.entry*(1 + (isWin ? profitPercent/100 : -lossPercent/100)),result:isWin?"TP":"SL",pl}); 
+            openPositions.splice(idx,1); 
+            addLogGlobal(`🔒 Posição fechada: ${pos.pair} | ${isWin?"Lucro":"Prejuízo"} ${formatMoney(pl)}`); 
+            updateAllUI(); 
+        })); 
+    }
+    
+    // EVENT LISTENERS
+    document.getElementById('executeBtn')?.addEventListener('click',executeFromSignal);
+    document.getElementById('manualTradeBtn')?.addEventListener('click',()=>{ 
+        let pair=document.getElementById('manualPair').value; 
+        let entry=parseFloat(document.getElementById('manualEntry').value); 
+        let amount=parseFloat(document.getElementById('manualAmount').value); 
+        if(isNaN(entry)||entry<=0){alert("Preço válido necessário");return;} 
+        const isWin = Math.random() > 0.45;
+        const profitPercent = (Math.random() * 5 + 1).toFixed(2);
+        const lossPercent = (Math.random() * 3 + 1).toFixed(2);
+        let pl = isWin ? (amount * (profitPercent / 100)) : -(amount * (lossPercent / 100));
+        balance += pl; 
+        tradesList.push({date:new Date().toLocaleString(),pair,type:"COMPRA",entry,exit:entry*(1 + (isWin ? profitPercent/100 : -lossPercent/100)),result:isWin?"TP":"SL",pl}); 
+        addLogGlobal(`📊 OPERAÇÃO MANUAL: ${pair} | ${isWin?"Lucro":"Prejuízo"} ${formatMoney(pl)}`); 
+        updateAllUI(); 
+    });
+    
+    document.getElementById('simularAberturaBtn')?.addEventListener('click',()=>{ 
+        let pair=["BTC/USDT","ETH/USDT","SOL/USDT"][Math.floor(Math.random()*3)]; 
+        let entry=pair==="BTC/USDT"?65000+Math.random()*2500:pair==="ETH/USDT"?3750+Math.random()*180:155+Math.random()*18; 
+        openPositions.push({pair,entry:parseFloat(entry.toFixed(2)),amount:15}); 
+        addLogGlobal(`📌 NOVA POSIÇÃO ABERTA: ${pair} entrada $${entry.toFixed(2)}`); 
+        updateAllUI(); 
+    });
+    
+    document.getElementById('saveConfigBtn')?.addEventListener('click',()=>{ 
+        config.slPercent=parseFloat(document.getElementById('cfgSL').value); 
+        config.tpPercent=parseFloat(document.getElementById('cfgTP').value); 
+        config.riskPercent=parseFloat(document.getElementById('cfgRisk').value); 
+        addLogGlobal(`⚙️ CONFIGURAÇÕES ATUALIZADAS: SL ${config.slPercent}% | TP ${config.tpPercent}% | Risco ${config.riskPercent}%`); 
+        alert(currentLang === 'pt' ? "Configurações salvas!" : "Settings saved!"); 
+    });
+    
+    document.getElementById('reconectarBtn')?.addEventListener('click',()=>addLogGlobal("🔄 Conexões reestabelecidas com sucesso"));
+    document.getElementById('clearLogsBtn')?.addEventListener('click',()=>{ systemLogs=["🧹 Logs limpos pelo usuário"]; updateLogsUI(); addLogGlobal("📋 Histórico de logs reiniciado"); });
+    function updateLogsUI(){ let container=document.getElementById('logContainer'); if(container) container.innerHTML=systemLogs.map(l=>`<div class="log-line"><i class="fas fa-circle" style="font-size:6px; color:#22c55e; margin-right:8px;"></i>${l}</div>`).join(''); }
+    
+    // IDIOMAS
+    document.querySelectorAll('.lang-option').forEach(opt=>opt.addEventListener('click',()=>{ 
+        currentLang=opt.getAttribute('data-lang'); 
+        document.querySelectorAll('.lang-option').forEach(o=>o.classList.remove('active')); 
+        opt.classList.add('active'); 
+        updateUITexts(); 
+    }));
+    document.querySelector('.lang-option[data-lang="pt"]').classList.add('active');
+    
+    // NAVEGAÇÃO
+    document.querySelectorAll('.nav-item').forEach(item=>{ 
+        item.addEventListener('click',()=>{ 
+            document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); 
+            item.classList.add('active'); 
+            let pageId=item.getAttribute('data-page')+'Page'; 
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active-page')); 
+            document.getElementById(pageId).classList.add('active-page'); 
+            document.getElementById('pageTitle').innerText=item.querySelector('span').innerText; 
+            if(window.innerWidth<=768) closeSidebar(); 
+        }); 
+    });
+    
+    // MENU HAMBURGUER - FECHAMENTO AUTOMÁTICO
+    const mobileToggle = document.getElementById('mobileMenuToggle');
+    const sidebarEl = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    function openSidebar() { sidebarEl.classList.add('mobile-open'); overlay.style.display = 'block'; document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebarEl.classList.remove('mobile-open'); overlay.style.display = 'none'; document.body.style.overflow = ''; }
+    mobileToggle?.addEventListener('click', (e) => { e.stopPropagation(); if(sidebarEl.classList.contains('mobile-open')) closeSidebar(); else openSidebar(); });
+    overlay?.addEventListener('click', closeSidebar);
+    // Fechar menu ao redimensionar para desktop
+    window.addEventListener('resize', () => { if(window.innerWidth > 768 && sidebarEl.classList.contains('mobile-open')) closeSidebar(); });
+    
+    // RELÓGIO
+    setInterval(()=>{ document.getElementById('liveTime').innerText=new Date().toLocaleTimeString('pt-BR'); },1000);
+    
+    // INICIALIZAÇÃO
+    window.onload=()=>{ 
+        setTimeout(()=>{ 
+            showLoading(false); 
+            let stored=localStorage.getItem('currentTrader'); 
+            if(stored){ 
+                let u=JSON.parse(stored); 
+                let userFound=usersDB.find(us=>us.email===u.email); 
+                if(userFound){ 
+                    currentUser=userFound; 
+                    balance=userFound.balance||100; 
+                    tradesList=userFound.trades ? [...userFound.trades] : []; 
+                    if(tradesList.length===0 && userFound.email===adminUser.email) tradesList=[...adminUser.trades]; 
+                    updateAllUI(); 
+                    generateNewSignal(); 
+                    closeLoginModal(); 
+                } else showLoginModal(); 
+            } else { 
+                showLoginModal(); 
+            } 
+            addLogGlobal("🎯 Sistema pronto para operar"); 
+            updateUITexts();
+        }, 1500); 
+    };
+</script>
+</body>
+</html>
